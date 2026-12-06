@@ -653,7 +653,30 @@ body.presenting{overflow:hidden}
  #shareBtn{font-size:0;gap:0;min-width:40px;justify-content:center}#shareBtn svg{width:17px;height:17px}
 }
 </style>
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* هوية التجمع: الشعار يبقى داخل حدود المنصة */
+.brand-id,.brand-name,.s-id{min-width:0}
+.logo-tile{max-width:52vw}
+.logo-tile img,.hd img,.side img,img.logo-on{max-width:100%;object-fit:contain;object-position:right center}
+.logo-tile img{max-width:min(240px,48vw)}
+
+/* الجوال: منع اختفاء الشريط والصفوف أثناء التمرير (مشكلة طبقات الزجاج في متصفح الآيفون) */
+@media (max-width:739px){
+ .toolbar{position:relative!important;top:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;border-bottom:0!important}
+ .card,.kpi,.group,.clock,.ring-wrap,.tabs,.search,.sel,.btn,.pill,.editbtn,.kanban .col,.empty,.tl-wrap,.gal .gi,.hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :root{--glass:linear-gradient(160deg,rgba(26,77,133,.80),rgba(12,43,82,.82))}
+ :root[data-theme="light"]{--glass:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.88))}
+ .group,.tl-wrap{transform:translateZ(0)}
+}
+
+/* الدخول والخروج أعلى الصفحة فقط، وترحيب باسم المستخدم بعد الدخول */
+.editbar,body.editing .editbar{display:none!important}
+.hello{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--glassb);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hello b{font-weight:700;color:#BBF7D0}
+:root[data-theme="light"] .hello b{color:#1A7F37}
+.side .s-act .hello{width:100%;justify-content:center;margin-bottom:8px}
+
+</style>
 </head><body>
 
 
@@ -1569,29 +1592,7 @@ async function exportPDF(list,label){
     const N=pages.length;
     b.set('جارٍ إنشاء ملف PDF…');
     root=document.createElement('div');root.className='rep';
-    root.innerHTML=`<style>${REP_CSS}
-/* هوية التجمع: الشعار يبقى داخل حدود المنصة */
-.brand-id,.brand-name,.s-id{min-width:0}
-.logo-tile{max-width:52vw}
-.logo-tile img,.hd img,.side img,img.logo-on{max-width:100%;object-fit:contain;object-position:right center}
-.logo-tile img{max-width:min(240px,48vw)}
-
-/* الجوال: منع اختفاء الشريط والصفوف أثناء التمرير (مشكلة طبقات الزجاج في متصفح الآيفون) */
-@media (max-width:739px){
- .toolbar{position:relative!important;top:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;border-bottom:0!important}
- .card,.kpi,.group,.clock,.ring-wrap,.tabs,.search,.sel,.btn,.pill,.editbtn,.kanban .col,.empty,.tl-wrap,.gal .gi,.hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- :root{--glass:linear-gradient(160deg,rgba(26,77,133,.80),rgba(12,43,82,.82))}
- :root[data-theme="light"]{--glass:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.88))}
- .group,.tl-wrap{transform:translateZ(0)}
-}
-
-/* الدخول والخروج أعلى الصفحة فقط، وترحيب باسم المستخدم بعد الدخول */
-.editbar,body.editing .editbar{display:none!important}
-.hello{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--glassb);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.hello b{font-weight:700;color:#BBF7D0}
-:root[data-theme="light"] .hello b{color:#1A7F37}
-.side .s-act .hello{width:100%;justify-content:center;margin-bottom:8px}
-</style>`+pages.map((h,i)=>h.replace('{P}',i+1).replace('{N}',N)).join('');
+    root.innerHTML=`<style>${REP_CSS}</style>`+pages.map((h,i)=>h.replace('{P}',i+1).replace('{N}',N)).join('');
     root.style.cssText='position:absolute;top:0;left:0;z-index:-1;pointer-events:none';
     document.body.appendChild(root);
     try{await document.fonts.ready}catch(e){}
