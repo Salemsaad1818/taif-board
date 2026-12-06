@@ -666,7 +666,12 @@ body.presenting{overflow:hidden}
  .card,.kpi,.group,.clock,.ring-wrap,.tabs,.search,.sel,.btn,.pill,.editbtn,.kanban .col,.empty,.tl-wrap,.gal .gi,.hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  :root{--glass:linear-gradient(160deg,rgba(26,77,133,.80),rgba(12,43,82,.82))}
  :root[data-theme="light"]{--glass:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.88))}
- .group,.tl-wrap{transform:translateZ(0)}
+ .bgdeco .photo{filter:none!important;transform:none!important}
+ .bnav,.thbtn,.side{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .bnav{background:rgba(12,43,82,.97)!important}
+ :root[data-theme="light"] .bnav{background:rgba(255,255,255,.97)!important}
+ .kpi::before{filter:none!important}
+ .tbl-scroll,.tl-scroll,.kanban{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 }
 
 /* الدخول والخروج أعلى الصفحة فقط، وترحيب باسم المستخدم بعد الدخول */
