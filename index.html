@@ -1575,6 +1575,15 @@ async function exportPDF(list,label){
 .logo-tile{max-width:52vw}
 .logo-tile img,.hd img,.side img,img.logo-on{max-width:100%;object-fit:contain;object-position:right center}
 .logo-tile img{max-width:min(240px,48vw)}
+
+/* الجوال: منع اختفاء الشريط والصفوف أثناء التمرير (مشكلة طبقات الزجاج في متصفح الآيفون) */
+@media (max-width:739px){
+ .toolbar{position:relative!important;top:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;border-bottom:0!important}
+ .card,.kpi,.group,.clock,.ring-wrap,.tabs,.search,.sel,.btn,.pill,.editbtn,.kanban .col,.empty,.tl-wrap,.gal .gi,.hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :root{--glass:linear-gradient(160deg,rgba(26,77,133,.80),rgba(12,43,82,.82))}
+ :root[data-theme="light"]{--glass:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.88))}
+ .group,.tl-wrap{transform:translateZ(0)}
+}
 </style>`+pages.map((h,i)=>h.replace('{P}',i+1).replace('{N}',N)).join('');
     root.style.cssText='position:absolute;top:0;left:0;z-index:-1;pointer-events:none';
     document.body.appendChild(root);
