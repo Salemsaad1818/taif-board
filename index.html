@@ -1584,6 +1584,13 @@ async function exportPDF(list,label){
  :root[data-theme="light"]{--glass:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.88))}
  .group,.tl-wrap{transform:translateZ(0)}
 }
+
+/* الدخول والخروج أعلى الصفحة فقط، وترحيب باسم المستخدم بعد الدخول */
+.editbar,body.editing .editbar{display:none!important}
+.hello{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--glassb);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hello b{font-weight:700;color:#BBF7D0}
+:root[data-theme="light"] .hello b{color:#1A7F37}
+.side .s-act .hello{width:100%;justify-content:center;margin-bottom:8px}
 </style>`+pages.map((h,i)=>h.replace('{P}',i+1).replace('{N}',N)).join('');
     root.style.cssText='position:absolute;top:0;left:0;z-index:-1;pointer-events:none';
     document.body.appendChild(root);
@@ -1890,6 +1897,7 @@ function setEdit(on){
   document.body.classList.toggle('editing',on);
   const eb=$('#editBtn');eb.hidden=false;eb.classList.toggle('out',on);eb.setAttribute('aria-label',on?'تسجيل الخروج':'تسجيل الدخول');eb.title=on?'تسجيل الخروج':'';
   eb.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span id="editTxt">تسجيل الخروج</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 16l4-4-4-4M18 12H8"/></svg><span id="editTxt">تسجيل الدخول</span>';
+  let hl=document.getElementById('hello');if(!hl){hl=document.createElement('span');hl.id='hello';hl.className='hello';hl.setAttribute('aria-live','polite')}eb.before(hl);hl.hidden=!on;hl.textContent='';if(on){hl.append('أهلاً، ');const nb=document.createElement('b');nb.textContent=API.name||'';hl.append(nb)}
   $('#viewBar').hidden=on;$('#edName').textContent=(API.name||'')+(on?' ('+(API.role==='facility'?'منشأة: '+(facOf({fid:API.fid}).name||''):ROLE_N[API.role]||'')+')':'');
   const adm=on&&API.role==='admin';document.body.classList.toggle('admin',adm);$('#v-log').hidden=!adm;if(!adm&&S.view==='log'){S.view='table';remember()}
   if(!adm){LOG.entries=null;ADM.data=null}
@@ -2020,7 +2028,7 @@ function useSnapshot(){
  new MutationObserver(syncLine).observe(sync,{childList:true,characterData:true,subtree:true});syncLine();
  const mq=matchMedia('(min-width:1000px)');
  const clock=document.querySelector('.brand .clock'),edit=document.getElementById('editBtn');
- function place(){if(mq.matches){side.querySelector('.s-clock').appendChild(clock);side.querySelector('.s-act').prepend(edit)}else{meta.prepend(clock);meta.insertBefore(edit,tb)}}
+ function place(){if(mq.matches){side.querySelector('.s-clock').appendChild(clock);side.querySelector('.s-act').prepend(edit)}else{meta.prepend(clock);meta.insertBefore(edit,tb)};var h=document.getElementById('hello');if(h)edit.before(h)}
  mq.addEventListener('change',place);place();
  const nav=side.querySelector('.s-nav');
  function syncNav(){nav.innerHTML='';document.querySelectorAll('.tabs button').forEach(b=>{if(b.hidden)return;const it=document.createElement('button');it.className='s-it';it.innerHTML=b.innerHTML;it.setAttribute('aria-pressed',b.getAttribute('aria-pressed')||'false');it.onclick=()=>{b.click();window.scrollTo({top:document.querySelector('.toolbar').offsetTop-12,behavior:'smooth'})};nav.appendChild(it)})}
