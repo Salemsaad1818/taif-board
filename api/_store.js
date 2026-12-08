@@ -158,7 +158,7 @@ async function writeState(state) {
 
 /* ---- access codes & roles ---- */
 const CFGP = 'board/config-';
-const MAX_ADMINS = 5;
+const MAX_ADMINS = 0; // 0 = بدون حد
 function genPin(used) { let p; do { p = String(Math.floor(200000 + Math.random() * 799999)); } while (used.has(p)); used.add(p); return p; }
 async function readConfig(stateFacilities) {
   let cfg = {}, dirty = false;
@@ -193,7 +193,7 @@ async function auth(req, opts) {
     let me = cfg.admins.find(a => a.id === dev);
     if (!me) {
       if (!opts.login) return { error: 'admin-not-registered', status: 403 };
-      if (cfg.admins.length >= MAX_ADMINS) return { error: 'admin-full', status: 403 };
+      if (MAX_ADMINS && cfg.admins.length >= MAX_ADMINS) return { error: 'admin-full', status: 403 };
       me = { id: dev, name: editorName(req), device: deviceLabel(req), at: Date.now(), last: Date.now() };
       cfg.admins.push(me); await writeConfig(cfg);
     } else if (opts.login) { me.name = editorName(req); me.device = deviceLabel(req); me.last = Date.now(); await writeConfig(cfg); }

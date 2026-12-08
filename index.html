@@ -1771,10 +1771,10 @@ function fillAdmin(){
   const d=ADM.data;if(!d){el.innerHTML='<p class="note">جارٍ تحميل الرموز…</p>';return}
   const pinBox=(pin,target)=>`<span class="pinv tab-num">${esc(pin)}</span><button class="btn ghost sm" data-copy="${esc(pin)}">نسخ</button><button class="btn ghost sm" data-regen="${target}">رمز جديد</button>`;
   el.innerHTML=`<div class="admgrid">
-    <div class="admcard"><h4><span class="sw" style="background:#3AC0C3"></span>المسؤولون <small>${d.admins.length} من ${d.maxAdmins}</small></h4>
-      <p class="note">يشوفون ويعدلون كل شي، ومعهم سجل التعديلات وهذي الرموز. الرمز نفسه يقبل ${d.maxAdmins} أشخاص كحد أقصى، كل واحد على جهازه.</p>
+    <div class="admcard"><h4><span class="sw" style="background:#3AC0C3"></span>المسؤولون <small>${d.admins.length} ${d.admins.length===1?'شخص':'أشخاص'}</small></h4>
+      <p class="note">يشوفون ويعدلون كل شي، ومعهم سجل التعديلات وهذي الرموز. الرمز نفسه يدخل فيه أي عدد من الأشخاص بدون حد، وكل واحد يتسجل هنا باسمه وجهازه.</p>
       ${d.admins.map(a=>`<div class="admrow"><span class="lav" style="background:#3AC0C3;width:30px;height:30px">${esc((a.name||'؟').charAt(0))}</span><span class="xt"><b>${esc(a.name||'بدون اسم')}</b>${a.me?' <span class="lrole">أنت</span>':''}<small>${esc(a.device||'')} · آخر دخول ${a.last?DS.format(new Date(a.last))+' '+TF12.format(new Date(a.last)):'—'}</small></span>${a.me?'':`<button class="btn danger sm" data-rmadmin="${esc(a.id)}">إزالة</button>`}</div>`).join('')}
-      ${d.admins.length<d.maxAdmins?`<p class="note">متبقي ${d.maxAdmins-d.admins.length} مقعد. يُسجَّل الشخص تلقائياً أول ما يدخل برمز المسؤول.</p>`:'<p class="note" style="color:#FDA4AF">اكتمل العدد. أزل شخصاً ليقدر غيره يدخل.</p>'}</div>
+      <p class="note">يُسجَّل الشخص تلقائياً أول ما يدخل برمز المسؤول، وتقدر تزيل أي جهاز متى ما بغيت.</p></div>
     <div class="admcard"><h4><span class="sw" style="background:#F5A524"></span>رمز التشغيل</h4>
       <p class="note">يعدّل ويضيف ويحذف كل شي في كل المنشآت، بدون سجل التعديلات.</p>
       <div class="admrow">${pinBox(d.opsPin,'ops')}</div></div>
