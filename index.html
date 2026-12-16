@@ -515,6 +515,13 @@ tr.sub td.name,tr.sub td{background:rgba(255,255,255,.06)!important}
 :root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:#F3F8FC;color:var(--fg)}
 :root[data-theme="light"] .var.bad,:root[data-theme="light"] .alerts .late b{color:#BE123C!important}
 :root[data-theme="light"] .var.good{color:#15803D!important}
+:root[data-theme="light"] tbody tr:hover td,:root[data-theme="light"] body.editing tbody tr[data-open]:hover td,:root[data-theme="light"] .tl-row:hover,:root[data-theme="light"] .tl-row:hover .tl-lbl{background:#E3F1FA!important;color:var(--fg)}
+:root[data-theme="light"] tr.dragging td{background:#D6EBF8!important;color:var(--fg)}
+@media (hover:none){
+ :root[data-theme="light"] tbody tr:hover td,:root[data-theme="light"] body.editing tbody tr[data-open]:hover td{background:rgba(255,255,255,.55)!important}
+ :root[data-theme="light"] tr.sub:hover td{background:rgba(22,145,208,.05)!important}
+ :root[data-theme="light"] tbody tr:hover td.name,:root[data-theme="light"] .tl-row:hover .tl-lbl{background:var(--bg2)!important}
+ :root[data-theme="light"] .tl-row:hover{background:transparent!important}}
 
 
 /* titles in cluster-logo colour */
