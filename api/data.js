@@ -12,6 +12,11 @@ function validParent(state, o) {
   if (par.fid !== fid) return false;
   return !Object.values(state.projects || {}).some(x => x.pid === o.id);
 }
+/* المشروع الذي يصل 100% يصبح «مكتمل» تلقائياً، وإذا نزلت نسبته عن 100% يعود «قيد التنفيذ» */
+function autoDone(p) {
+  if ((+p.progress || 0) >= 100) p.status = 'done';
+  else if (p.status === 'done' && !p.statusManual) p.status = 'prog';
+}
 function allowed(a, state, o) {
   if (!validParent(state, o)) return false;
   if (a.role === 'admin' || a.role === 'ops') return true;
@@ -55,6 +60,7 @@ module.exports = async (req, res) => {
       else if (o.op === 'update') { if (!col[o.id]) return res.status(404).json({ error: 'missing' }); col[o.id] = { ...col[o.id], ...(o.data || {}) }; }
       else if (o.op === 'delete') delete col[o.id];
       else return res.status(400).json({ error: 'bad op' });
+      if (o.c === 'projects' && o.op !== 'delete' && col[o.id]) autoDone(col[o.id]);
       changed = true;
     }
     const out = changed ? await writeState(state) : state;

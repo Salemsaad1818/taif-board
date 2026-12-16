@@ -828,7 +828,7 @@ function rollup(){
       if(!p.start){const s=k.map(x=>x.start).filter(Boolean).sort()[0];if(s){p.start=s;p._autoStart=1}}
       if(!p.end){const e=k.map(x=>x.end).filter(Boolean).sort().pop();if(e){p.end=e;p._autoEnd=1}}}}
   for(const p of S.proj){if(Array.isArray(p.photos)&&p.photos.length>1){const o=p.photos.map((x,i)=>[phRank(x&&x.label),i,x]);o.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);p.photos=o.map(x=>x[2])}}
-  for(const p of S.proj){if(isManual(p)){p._autoSt=0;continue}const a=toD(p.start);p.status=(a&&a<=TODAY)||(+p.progress>0)?'prog':'todo';p._autoSt=1}
+  for(const p of S.proj){if(+p.progress>=100){p.status='done';p._autoSt=1;continue}if(p.status==='done'&&!p.statusManual)p.status='prog';if(isManual(p)){p._autoSt=0;continue}const a=toD(p.start);p.status=(a&&a<=TODAY)||(+p.progress>0)?'prog':'todo';p._autoSt=1}
 }
 function phRank(l){l=String(l||'').trim();if(/قبل|سابق/.test(l))return 0;if(/أثناء|اثناء|خلال|التنفيذ/.test(l))return 1;if(/بعد/.test(l))return 2;if(/صورة المشروع/.test(l))return 3;return 4}
 function isManual(p){return !!p.statusManual||!['todo','prog'].includes(p.status||'todo')}

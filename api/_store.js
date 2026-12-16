@@ -129,6 +129,9 @@ const MIGRATIONS=[
   {id:'m14-onco-remove-phase-tasks',run(st){
     const p=(st.projects||{})['onco-clinics'];if(!p||!p.tasks)return;
     p.tasks=p.tasks.filter(t=>!['t13','t14','t15','t16'].includes(t.id));p.updatedAt=Date.now();
+  }},
+  {id:'m15-full-progress-done',run(st){
+    const P=st.projects||{};for(const id of Object.keys(P)){const p=P[id];if((+p.progress||0)>=100&&p.status!=='done')p.status='done';}
   }}
 ];
 const PHOTO_ADDS=require('./_photos.json');
