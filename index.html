@@ -681,6 +681,19 @@ body.presenting{overflow:hidden}
  .tbl-scroll,.tl-scroll,.kanban{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 }
 
+/* الجوال: الجدول الزمني — أعمدة أسماء المشاريع معتمة وثابتة حتى لا تختفي في الآيفون */
+@media (max-width:739px){
+ .tl-scroll{background:#0C2B52;isolation:isolate}
+ :root[data-theme="light"] .tl-scroll{background:#FFFFFF}
+ .tl-row .tl-lbl,.tl-head .tl-lbl{background:#0F3462!important;-webkit-transform:translateZ(0);transform:translateZ(0);z-index:5}
+ .tl-head{background:#0F3462;z-index:6}
+ .tl-gr,.tl-gr .tl-lbl{background:#0A2547!important}
+ :root[data-theme="light"] .tl-row .tl-lbl,:root[data-theme="light"] .tl-head .tl-lbl,:root[data-theme="light"] .tl-head{background:#EEF5FB!important}
+ :root[data-theme="light"] .tl-gr,:root[data-theme="light"] .tl-gr .tl-lbl{background:#E3F1FA!important}
+ .tl-lbl{color:var(--fg);white-space:normal;line-height:1.35}
+ .bar{-webkit-transform:translateZ(0);transform:translateZ(0)}
+}
+
 /* الدخول والخروج أعلى الصفحة فقط، وترحيب باسم المستخدم بعد الدخول */
 .editbar,body.editing .editbar{display:none!important}
 .hello{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--glassb);color:var(--fg);font-size:14px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -1256,11 +1269,11 @@ function renderTimeline(){
   let max=new Date(Math.max(...vis.map(p=>toD(p.end)||toD(p.start)),TODAY));
   min.setDate(min.getDate()-((min.getDay()+1)%7));// week starts Saturday
   max.setDate(max.getDate()+7);
-  const PX=window.innerWidth<620?14:22,days=Math.round((max-min)/864e5),W=days*PX;
+  const LW=window.innerWidth<=620?150:230,PX=window.innerWidth<620?14:22,days=Math.round((max-min)/864e5),W=days*PX;
   const x=d=>Math.round((d-min)/864e5)*PX;
   let wk='';for(let d=new Date(min),i=1;d<max;d.setDate(d.getDate()+7),i++){const e=new Date(d);e.setDate(e.getDate()+6);wk+=`<div class="wk" style="right:${x(d)}px;width:${7*PX}px"><b>الأسبوع ${i}</b>${DS.format(d)} – ${DS.format(e)}</div>`}
   const rows=facsSorted().map(f=>{const ps=withKids(vis.filter(p=>p.fid===f.id));if(!ps.length)return '';return `<div class="tl-row tl-gr" style="--c:${f.color};cursor:default"><div class="tl-lbl">${esc(f.name)}</div><div class="tl-grid"></div></div>`+ps.map(p=>{const a=toD(p.start),b=toD(p.end)||new Date(a.getTime()+7*864e5),w=Math.max(PX*2,x(b)-x(a)+PX);return `<div class="tl-row${parentOf(p)?' sub':''}" data-open="${p.id}" style="--c:${f.color}"><div class="tl-lbl">${parentOf(p)?'↳ ':''}${esc(p.name)}<small>${SMAP[p.status]?.n||''} · ${p.progress||0}%</small></div><div class="tl-grid"><div class="bar" style="right:${x(a)}px;width:${w}px"><i style="width:${p.progress||0}%"></i><span>${p.progress||0}%${p.end?'':' · بدون نهاية'}</span></div></div></div>`}).join('')}).join('');
-  return `<div class="tl-scroll"><div class="tl" style="--w:${W+230}px"><div class="tl-head"><div class="tl-lbl">المشروع</div><div class="tl-grid">${wk}</div></div><div style="position:relative">${rows}<div style="position:absolute;top:0;bottom:0;right:230px;pointer-events:none" class="tl-ov"><div class="today" style="right:${x(TODAY)}px"></div></div></div></div></div><p class="note" style="margin-top:8px">الأسابيع تبدأ يوم السبت · الخط الأحمر يمثل تاريخ اليوم · الجزء المعبّأ من الشريط = نسبة الإنجاز</p>`;
+  return `<div class="tl-scroll"><div class="tl" style="--w:${W+LW}px"><div class="tl-head"><div class="tl-lbl">المشروع</div><div class="tl-grid">${wk}</div></div><div style="position:relative">${rows}<div style="position:absolute;top:0;bottom:0;right:${LW}px;pointer-events:none" class="tl-ov"><div class="today" style="right:${x(TODAY)}px"></div></div></div></div></div><p class="note" style="margin-top:8px">الأسابيع تبدأ يوم السبت · الخط الأحمر يمثل تاريخ اليوم · الجزء المعبّأ من الشريط = نسبة الإنجاز</p>`;
 }
 function renderGallery(){
   const vis=sorted(visible()).filter(p=>photos(p).length);
@@ -1271,6 +1284,7 @@ function renderView(){
   const v=$('#view');
   if(S.view==='log'){if(!S.logReady){v.innerHTML=renderTable();return}try{v.innerHTML=renderLogShell();bindLog();return}catch(err){console.error(err);S.view='table'}}
   v.innerHTML=S.view==='kanban'?renderKanban():S.view==='timeline'?renderTimeline():S.view==='gallery'?renderGallery():renderTable();
+  if(S.view==='timeline'){const sc=v.querySelector('.tl-scroll'),t=v.querySelector('.today');if(sc&&t&&!S.tlScrolled){S.tlScrolled=1;requestAnimationFrame(()=>{const r=sc.getBoundingClientRect(),q=t.getBoundingClientRect();sc.scrollLeft+=(q.left-r.left)-r.width*0.65})}}
 }
 function renderAll(){rollup();renderSummary();renderToolbar();renderView();if(S.openId&&!$('#layer').contains(document.activeElement))renderDrawer()}
 
